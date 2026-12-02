@@ -1,3 +1,6 @@
+
+site est en ligne sur https://vbenji23.github.io/bug-bounty-simulator-ctf-/
+
 # Bug Bounty Simulator
 
 Simulateur de chasse aux bugs dans le navigateur. Tu joues un chercheur en sécurité face à trois entreprises fictives qui ont ouvert un programme de bug bounty. Tu dois trouver les failles, en apporter la preuve et rédiger des rapports. Le site les fait trier par une équipe de sécurité simulée.
