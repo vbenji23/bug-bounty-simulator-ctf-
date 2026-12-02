@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bug Bounty Simulator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#programmes" aria-label="Accueil">
+    <svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true">
+      <g stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none">
+        <path d="M13 15 6 11M27 15l7-4M12 21H5M28 21h7M13 27l-6 4M27 27l6 4M16 9l-2-4M24 9l2-4"/>
+      </g>
+      <ellipse cx="20" cy="22" rx="8.5" ry="11" fill="var(--accent)"/>
+      <path d="M20 12v21" stroke="var(--bg)" stroke-width="2"/>
+      <circle cx="20" cy="10.5" r="4.5" fill="currentColor"/>
+    </svg>
+    <span>Bug Bounty <b>Simulator</b></span>
+  </a>
+  <nav class="tabs" id="tabs" aria-label="Sections">
+    <a href="#programmes" data-v="programmes">Programmes</a>
+    <a href="#console" data-v="console">Console</a>
+    <a href="#rapports" data-v="rapports">Rapports</a>
+    <a href="#journal" data-v="journal">Journal</a>
+    <a href="#honneur" data-v="honneur">Tableau d'honneur</a>
+  </nav>
+</header>
+
+<section class="stats" id="stats" aria-live="polite"></section>
+
+<main>
+  <section class="view band" id="v-programmes"></section>
+
+  <section class="view band" id="v-console" hidden>
+    <div class="viewhead">
+      <h2>Console de requêtes</h2>
+      <p>Toutes les requêtes passent par la plateforme : elle sait sur quel hôte tu tapes, et elle note ce qui sort du périmètre.</p>
+    </div>
+    <div class="console">
+      <form id="req" class="req" autocomplete="off">
+        <div class="line">
+          <select id="m" aria-label="Méthode HTTP">
+            <option>GET</option><option>POST</option><option>PUT</option><option>PATCH</option><option>DELETE</option>
+          </select>
+          <input id="url" type="text" spellcheck="false" placeholder="https://www.croissanterie-doree.fr/" aria-label="URL">
+        </div>
+        <label for="hd">En-têtes <small>un par ligne, au format Nom: valeur</small></label>
+        <textarea id="hd" rows="4" spellcheck="false"></textarea>
+        <label for="bd">Corps <small>JSON ou texte</small></label>
+        <textarea id="bd" rows="5" spellcheck="false"></textarea>
+        <div class="actions">
+          <button type="submit" class="btn primary">Envoyer</button>
+          <span class="par">
+            <input id="n" type="number" min="2" max="50" value="10" aria-label="Nombre de requêtes simultanées">
+            <button type="button" id="batch" class="btn">Envoyer en parallèle</button>
+          </span>
+          <button type="button" id="clr" class="btn ghost">Vider</button>
+        </div>
+      </form>
+      <div class="resp">
+        <div class="resp-head" id="rs">Aucune requête envoyée.</div>
+        <pre id="rb"></pre>
+      </div>
+    </div>
+    <h3>Historique</h3>
+    <ul id="hist" class="hist"></ul>
+  </section>
+
+  <section class="view band" id="v-rapports" hidden>
+    <div class="viewhead">
+      <h2>Soumettre un rapport</h2>
+      <p>Un rapport sans preuve n'est pas reproductible. Le triage note le type, la sévérité, l'endpoint, les étapes et l'impact.</p>
+    </div>
+    <div class="cols">
+      <form id="rep" class="rep">
+        <label for="r-prog">Programme</label>
+        <select id="r-prog"></select>
+        <label for="r-titre">Titre</label>
+        <input id="r-titre" type="text" placeholder="Ex. : IDOR sur l'historique des commandes" required>
+        <div class="two">
+          <div><label for="r-type">Type de faille</label><select id="r-type"></select></div>
+          <div><label for="r-sev">Sévérité</label><select id="r-sev"></select></div>
+        </div>
+        <label for="r-url">URL ou endpoint concerné</label>
+        <input id="r-url" type="text" spellcheck="false" placeholder="https://…" required>
+        <label for="r-etapes">Étapes de reproduction</label>
+        <textarea id="r-etapes" rows="6" placeholder="1. Se connecter avec…&#10;2. Envoyer la requête…&#10;3. Observer…" required></textarea>
+        <label for="r-impact">Impact</label>
+        <textarea id="r-impact" rows="3" placeholder="Ce qu'un attaquant peut obtenir ou faire." required></textarea>
+        <label for="r-preuve">Preuve <small>jeton BB-… renvoyé par le serveur vulnérable</small></label>
+        <input id="r-preuve" type="text" spellcheck="false" placeholder="BB-XX-XXXXXXXXXX">
+        <button class="btn primary" type="submit">Envoyer au triage</button>
+      </form>
+      <aside class="side">
+        <h3>Preuves collectées</h3>
+        <ul id="proofs" class="proofs"></ul>
+        <p class="muted small">Une preuve apparaît dans une réponse quand une faille est réellement exploitée. Elle est liée à ton pseudo : celle d'un autre joueur ne passera pas.</p>
+      </aside>
+    </div>
+    <h3>Mes rapports</h3>
+    <div id="reports"></div>
+  </section>
+
+  <section class="view band" id="v-journal" hidden>
+    <div class="viewhead">
+      <h2>Journal de conduite</h2>
+      <p>Ce que la plateforme a relevé : tests hors périmètre, règles non respectées, rapports rejetés.</p>
+    </div>
+    <div id="journal"></div>
+  </section>
+
+  <section class="view band" id="v-honneur" hidden></section>
+</main>
+
+<footer class="foot band">
+  <p>Bug Bounty Simulator — entraînement à la chasse aux bugs. Toutes les entreprises, domaines et données sont fictifs, et chaque requête est simulée dans ton navigateur : rien ne part sur Internet.</p>
+  <button class="btn ghost" id="reset" type="button">Recommencer la partie</button>
+</footer>
+
+<div id="toasts" class="toasts" aria-live="polite"></div>
+
+<div id="modal" class="modal" hidden>
+  <form class="dialog" id="onb">
+    <h2>Bienvenue, chasseur</h2>
+    <p>Trois entreprises fictives ont ouvert un programme de bug bounty. Trouve leurs failles, prouve-les, rédige des rapports propres et fais monter ta réputation pour être invité sur les programmes privés.</p>
+    <ul class="rules">
+      <li>Respecte le <b>périmètre</b> : tester un hôte hors scope coûte de la réputation.</li>
+      <li>Lis les <b>règles</b> de chaque programme : certaines sont strictes.</li>
+      <li>Un rapport vaut par sa <b>qualité</b> : type, sévérité, endpoint, étapes, impact.</li>
+    </ul>
+    <label for="pseudo">Ton pseudo de chercheur</label>
+    <input id="pseudo" type="text" maxlength="20" placeholder="ex. vbenji" required pattern="[A-Za-z0-9_\-]{3,20}">
+    <p class="muted small">3 à 20 caractères : lettres, chiffres, - ou _. Il sert à signer tes preuves.</p>
+    <button class="btn primary" type="submit">Commencer</button>
+  </form>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
